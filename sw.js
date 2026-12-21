@@ -1,6 +1,6 @@
 // Guarda la portada y los íconos para que la app abra rápido; los datos siempre vienen de internet.
-var CACHE = 'silef-v1';
-var ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'iconos/logo.png', 'iconos/favicon.png', 'iconos/icono-192.png', 'iconos/icono-512.png'];
+var CACHE = 'silef-v2';
+var ARCHIVOS = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'iconos/logo.png', 'iconos/favicon.png', 'iconos/icono-192.png', 'iconos/icono-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n !== CACHE; }).map(function (n) { return caches.delete(n); })); }));
