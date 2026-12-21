@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SILEF</title>
+<meta name="description" content="Sistema Integrado de Laboratorios y Entornos Formativos · EETPySO N° 473 Juana E. Blanco">
+<meta name="theme-color" content="#1d3155">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="iconos/favicon.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SILEF">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html, body { margin:0; height:100%; background:#1d3155; overflow:hidden; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:#f6f7f9; }
+  #portada { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; z-index:2;
+    background:radial-gradient(circle at 30% 20%, #3a5a86 0%, #1d3155 50%, #14223a 100%); color:#dde1e7;
+    font-family:'Roboto Condensed','Arial Narrow',Arial,sans-serif; transition:opacity .4s; }
+  #portada img { width:150px; height:150px; filter:drop-shadow(0 6px 18px rgba(0,0,0,.4)); }
+  #portada p { margin:0; letter-spacing:1px; font-size:14px; text-transform:uppercase; }
+  .puntos span { display:inline-block; width:8px; height:8px; margin:0 3px; border-radius:50%; background:#dde1e7; animation:p 1s infinite alternate; }
+  .puntos span:nth-child(2){animation-delay:.2s} .puntos span:nth-child(3){animation-delay:.4s}
+  @keyframes p { from{opacity:.25} to{opacity:1} }
+  #aviso { max-width:420px; text-align:center; font-size:15px; line-height:1.4; text-transform:none; letter-spacing:0; }
+</style>
+</head>
+<body>
+<div id="portada">
+  <img src="iconos/logo.png" alt="SILEF">
+  <p>Sistema Integrado de Laboratorios y Entornos Formativos</p>
+  <div class="puntos"><span></span><span></span><span></span></div>
+</div>
+<script>
+  // ====== ÚNICO DATO A COMPLETAR: la URL de la aplicación web de Apps Script (termina en /exec) ======
+  var DIRECCION_APP = 'PEGAR_AQUI_LA_URL_QUE_TERMINA_EN_/exec';
+  // ====================================================================================================
+
+  var portada = document.getElementById('portada');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(DIRECCION_APP)) {
+    portada.innerHTML = '<img src="iconos/logo.png" alt="SILEF"><p id="aviso">Falta configurar la dirección de la app.<br>' +
+      'Editá <b>index.html</b> y pegá la URL de Apps Script que termina en <b>/exec</b>.</p>';
+  } else {
+    var tk = null;
+    try { tk = localStorage.getItem('silef_tk'); } catch (e) {}
+    var marco = document.createElement('iframe');
+    marco.src = DIRECCION_APP + (tk ? '?tk=' + encodeURIComponent(tk) : '');
+    marco.allow = 'clipboard-write';
+    marco.onload = function () { portada.style.opacity = 0; setTimeout(function () { portada.style.display = 'none'; }, 400); };
+    document.body.appendChild(marco);
+    // La app avisa cuando alguien entra o sale, para recordar la sesión entre aperturas.
+    window.addEventListener('message', function (ev) {
+      if (!/\.googleusercontent\.com$/.test(new URL(ev.origin).hostname)) return;
+      if (!ev.data || ev.data.silef !== 'sesion') return;
+      try { ev.data.tk ? localStorage.setItem('silef_tk', ev.data.tk) : localStorage.removeItem('silef_tk'); } catch (e) {}
+    });
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
